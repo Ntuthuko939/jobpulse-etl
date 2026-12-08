@@ -1,0 +1,27 @@
+# Optional: run the warehouse on MySQL instead of the default SQLite file.
+#
+#   docker compose up -d
+#   pip install -r requirements-mysql.txt
+#   export DATABASE_URL="mysql+pymysql://jobpulse:jobpulse@127.0.0.1:3306/jobpulse"
+#   python -m jobpulse.pipeline --generate-sample
+#   python -m jobpulse.report
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: jobpulse
+      MYSQL_USER: jobpulse
+      MYSQL_PASSWORD: jobpulse
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ujobpulse", "-pjobpulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql_data:
